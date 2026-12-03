@@ -420,6 +420,23 @@ Testy TC-22.4–22.6 wymagają prawdziwego tenanta i nie uruchamiają się w zwy
 | TC-23.8 | Ponowne otwarcie okna z tym samym magazynem | Zamknięty element pozostaje ukryty |
 | TC-23.9 | „Wyczyść widok”, potem odświeżenie z nowym błędem | Lista pusta z komunikatem „Widok wyczyszczony…”, po odświeżeniu widoczny tylko nowy błąd |
 
+### 25. Tryb ciemny
+
+- **Cel:** developer może pracować w ciemnym motywie, zgodnym z ustawieniem Windows albo wybranym ręcznie.
+- **Zakres:** pole `theme` w ustawieniach (`system` / `light` / `dark`, domyślnie `system`); `ui/theme.py` (`ThemeManager`, ciemna paleta Fusion, kolory wyróżnień w dwóch wariantach); pole „Motyw” w oknie Ustawień; przerysowanie zakładek po zmianie motywu bez ponownego pobierania danych.
+- **Kryteria akceptacji:** zmiana motywu działa od razu po zapisie, bez restartu; „Jak w systemie” podąża za zmianą motywu Windows w trakcie pracy; wyróżnienia (statusy robotów, joby ponad próg, AE/BE) są czytelne w obu motywach.
+
+| ID | Scenariusz | Oczekiwany wynik |
+|---|---|---|
+| TC-25.1 | Domyślne ustawienia, zapis i odczyt `theme = "dark"` | Domyślnie `system`; po zapisie wczytuje się `dark` |
+| TC-25.2 | Nieznana wartość `theme` w pliku | `SettingsError` z nazwą pola |
+| TC-25.3 | Przełączenie na ciemny i z powrotem na jasny | Ciemne tło i jasny tekst palety, potem jasna paleta |
+| TC-25.4 | Tryb „Jak w systemie”, zmiana motywu Windows | Motyw aplikacji idzie za systemem; wymuszony ciemny ignoruje zmianę |
+| TC-25.5 | Kontrast kolorów wyróżnień w obu motywach | Tło/tekst wyróżnień co najmniej 4.5:1, tekst na tle okna co najmniej 3:1 |
+| TC-25.6 | Zmiana motywu przy otwartym oknie z danymi | Job ponad próg, liczniki AE i statusy robotów w kolorach nowego motywu |
+| TC-25.7 | Okno Ustawień: pole „Motyw” | Pokazuje zapisany motyw, zapis zmienia `theme` w pliku |
+| TC-25.8 | Zapis ustawień w działającej aplikacji | Motyw zmienia się od razu, bez restartu |
+
 ## Założenia i otwarte punkty
 
 - Założenie: Python 3.12 i Windows 10/11 na komputerach developerów.

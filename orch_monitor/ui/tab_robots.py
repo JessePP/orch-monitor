@@ -26,18 +26,13 @@ from PySide6.QtWidgets import (
 from orch_monitor.clock import to_local
 from orch_monitor.refresh.snapshot import Snapshot
 from orch_monitor.services.robots import RobotStatus
+from orch_monitor.ui.theme import colors
 
 COLUMNS = ["Robot", "Maszyna", "Status", "Folder", "Ostatni heartbeat", "Typ"]
 ALL_FOLDERS = "Wszystkie foldery"
 ALL_STATUSES = "Wszystkie statusy"
 STATUS_ORDER = ["Available", "Busy", "Disconnected", "Unresponsive"]
 _PROBLEM = {"Disconnected", "Unresponsive"}
-_COLORS: dict[str, tuple[str, str]] = {
-    "Available": ("#d7f2dc", "#14532d"),
-    "Busy": ("#d6e6fb", "#0b3d91"),
-    "Disconnected": ("#f8d7da", "#7f1d1d"),
-    "Unresponsive": ("#f8d7da", "#7f1d1d"),
-}
 _Index = QModelIndex | QPersistentModelIndex
 
 
@@ -48,7 +43,7 @@ def _group(status: str) -> int:
 
 
 def status_colors(status: str) -> tuple[QColor, QColor] | None:
-    pair = _COLORS.get(status)
+    pair = colors().robot.get(status)
     return (QColor(pair[0]), QColor(pair[1])) if pair else None
 
 
@@ -62,6 +57,11 @@ class RobotsModel(QAbstractTableModel):
         self.beginResetModel()
         self._robots = ordered
         self.endResetModel()
+
+    def refresh_theme(self) -> None:
+        if self._robots:
+            last = self.index(len(self._robots) - 1, len(COLUMNS) - 1)
+            self.dataChanged.emit(self.index(0, 0), last)
 
     def robot_at(self, row: int) -> RobotStatus:
         return self._robots[row]

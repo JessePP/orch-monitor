@@ -7,13 +7,16 @@ import os
 import sys
 import tomllib
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
 
 class SettingsError(Exception):
     """Blad odczytu lub walidacji ustawien (komunikat po polsku)."""
+
+
+ThemeMode = Literal["system", "light", "dark"]
 
 
 class NotificationSettings(BaseModel):
@@ -31,6 +34,7 @@ class Settings(BaseModel):
     refresh_interval_s: int = Field(default=30, gt=0)
     long_job_threshold_min: int = Field(default=120, gt=0)
     notifications: NotificationSettings = Field(default_factory=NotificationSettings)
+    theme: ThemeMode = "system"
 
 
 def default_settings_path() -> Path:

@@ -12,6 +12,7 @@ from orch_monitor.ui.queue_details_dialog import DetailsProvider
 from orch_monitor.ui.tab_jobs import JobsTab
 from orch_monitor.ui.tab_queues import QueuesTab
 from orch_monitor.ui.tab_robots import RobotsTab
+from orch_monitor.ui.theme import colors
 
 TAB_NAMES = ("Roboty", "Działające", "Kolejki")
 STALE_TEXT = "Brak połączenia z Orchestratorem – pokazuję ostatnie dane"
@@ -44,7 +45,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.tabs)
         self.updated_label = QLabel("Ostatnia aktualizacja: –")
         self.warning_label = QLabel(STALE_TEXT)
-        self.warning_label.setStyleSheet("color: #b71c1c; font-weight: bold;")
+        self._style_warning()
         self.warning_label.setVisible(False)
         self.reports_button = QPushButton("Raporty…")
         bar = self.statusBar()
@@ -64,6 +65,16 @@ class MainWindow(QMainWindow):
             self._set_warning(PARTIAL_TEXT, snapshot.errors)
         else:
             self.warning_label.setVisible(False)
+
+    def _style_warning(self) -> None:
+        self.warning_label.setStyleSheet(f"color: {colors().error}; font-weight: bold;")
+
+    def apply_theme(self, _colors: object = None) -> None:
+        """Po zmianie motywu przerysowuje wyróżnienia (bez ponownego pobierania danych)."""
+        self._style_warning()
+        self.robots_tab.model.refresh_theme()
+        self.jobs_tab.refresh_theme()
+        self.queues_tab.refresh_theme()
 
     def show_error(self, message: str) -> None:
         """Blad pobrania, zanim przyszly jakiekolwiek dane (np. bledne dane logowania)."""

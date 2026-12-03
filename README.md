@@ -18,6 +18,9 @@ i generuje raporty. Aplikacja niczego nie uruchamia, nie zatrzymuje i nie zmieni
 - **Raporty** za dzień, tydzień, miesiąc lub dowolny zakres: podsumowanie, procesy, kolejki, dni i błędy.
   Eksport jako ZIP z 5 plikami CSV (UTF-8, separator `;`) lub jako Excel (5 arkuszy).
 
+- **Tryb ciemny**: w Ustawieniach pole „Motyw” (Jak w systemie / Jasny / Ciemny). „Jak w systemie” podąża za
+  motywem Windows także w trakcie pracy. Zmiana działa od razu po zapisie, bez restartu.
+
 Dane odświeżają się co ok. 30 s (interwał można zmienić w ustawieniach).
 
 ## Wymagania
@@ -139,5 +142,9 @@ docs/              specyfikacja, plan budowy, lista kontrolna tenanta
 ![Ustawienia](docs/img/7_ustawienia.png)
 ![Zamknięte błędy w szczegółach kolejki](docs/img/8_zamkniete_bledy.png)
 ![Wyczyszczony widok szczegółów](docs/img/9_wyczyszczony_widok.png)
+![Tryb ciemny – Roboty](docs/img/ciemny_roboty.png)
+![Tryb ciemny – Działające (job ponad próg)](docs/img/ciemny_dzialajace.png)
+![Tryb ciemny – Kolejki](docs/img/ciemny_kolejki.png)
+![Tryb ciemny – Ustawienia](docs/img/ciemny_ustawienia.png)
 
 *Zrzuty ekranu z danymi testowymi.*

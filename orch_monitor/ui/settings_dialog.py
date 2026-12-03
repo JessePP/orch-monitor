@@ -8,6 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
@@ -25,7 +26,8 @@ from PySide6.QtWidgets import (
 from orch_monitor.api.auth import AuthError
 from orch_monitor.api.folders import Folder
 from orch_monitor.config.secret import get_secret, set_secret
-from orch_monitor.config.settings import NotificationSettings, Settings, save_settings
+from orch_monitor.config.settings import NotificationSettings, Settings, ThemeMode, save_settings
+from orch_monitor.ui.theme import THEME_LABELS, colors
 
 SECRET_MASK = "••••••••"
 TestConnection = Callable[[str, str, str, str], list[Folder]]
@@ -104,13 +106,13 @@ class SettingsDialog(QDialog):
         self.interval_spin.setSuffix(" s")
         self.interval_spin.setValue(settings.refresh_interval_s)
         self.interval_error = QLabel("")
-        self.interval_error.setStyleSheet("color: #b71c1c;")
+        self.interval_error.setStyleSheet(f"color: {colors().error};")
         self.threshold_spin = QSpinBox()
         self.threshold_spin.setRange(0, 100000)
         self.threshold_spin.setSuffix(" min")
         self.threshold_spin.setValue(settings.long_job_threshold_min)
         self.threshold_error = QLabel("")
-        self.threshold_error.setStyleSheet("color: #b71c1c;")
+        self.threshold_error.setStyleSheet(f"color: {colors().error};")
         n = settings.notifications
         self.cb_robot_down = QCheckBox("Robot przestał odpowiadać")
         self.cb_robot_down.setChecked(n.robot_down)
@@ -120,6 +122,10 @@ class SettingsDialog(QDialog):
         self.cb_queue_be.setChecked(n.queue_be)
         self.cb_job_faulted = QCheckBox("Job zakończony błędem (Faulted)")
         self.cb_job_faulted.setChecked(n.job_faulted)
+        self.theme_combo = QComboBox()
+        for mode, label in THEME_LABELS.items():
+            self.theme_combo.addItem(label, mode)
+        self.theme_combo.setCurrentIndex(self.theme_combo.findData(settings.theme))
         self.save_status = QLabel("")
         self.save_status.setWordWrap(True)
 
@@ -132,6 +138,7 @@ class SettingsDialog(QDialog):
         form.addRow("", self.interval_error)
         form.addRow("Próg długiego joba", self.threshold_spin)
         form.addRow("", self.threshold_error)
+        form.addRow("Motyw", self.theme_combo)
         test_row = QHBoxLayout()
         test_row.addWidget(self.test_button)
         test_row.addWidget(self.connection_label, 1)
@@ -254,6 +261,10 @@ class SettingsDialog(QDialog):
         self.save_button.setEnabled(ok)
         return ok
 
+    def selected_theme(self) -> ThemeMode:
+        data = self.theme_combo.currentData()
+        return data if data in THEME_LABELS else "system"
+
     def build_settings(self) -> Settings:
         return Settings(
             organization=self.org_edit.text().strip(),
@@ -268,6 +279,7 @@ class SettingsDialog(QDialog):
                 queue_be=self.cb_queue_be.isChecked(),
                 job_faulted=self.cb_job_faulted.isChecked(),
             ),
+            theme=self.selected_theme(),
         )
 
     def save(self) -> bool:
