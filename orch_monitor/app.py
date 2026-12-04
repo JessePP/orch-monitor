@@ -38,6 +38,7 @@ from orch_monitor.ui.main_window import MainWindow
 from orch_monitor.ui.notifier import Notifier
 from orch_monitor.ui.report_dialog import ReportDialog
 from orch_monitor.ui.settings_dialog import SettingsDialog
+from orch_monitor.ui.theme import ThemeManager
 from orch_monitor.ui.tray import TrayIcon
 
 
@@ -177,8 +178,10 @@ class App:
         self.clock = clock
         self.settings = settings
         self.backend = Backend(settings, clock)
+        self.theme = ThemeManager(qapp, settings.theme)
         self.dismissed = DismissedStore(clock=clock)
         self.window = MainWindow(clock, details_provider=self.backend.details, store=self.dismissed)
+        self.theme.changed.connect(self.window.apply_theme)
         self.bridge = SnapshotBridge()
         self.bridge.snapshot_ready.connect(self.window.apply_snapshot)
         self.scheduler = RefreshScheduler(self.backend.fetch, settings.refresh_interval_s, clock)
@@ -231,6 +234,8 @@ class App:
 
     def on_settings_saved(self, settings: Settings) -> None:
         self.settings = settings
+        if settings.theme != self.theme.mode:
+            self.theme.apply(settings.theme)
         self.backend.configure(settings)
         self.scheduler.set_interval(settings.refresh_interval_s)
         self.scheduler.refresh_now()

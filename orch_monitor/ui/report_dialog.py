@@ -43,6 +43,7 @@ from orch_monitor.reports.periods import (
     period_week,
 )
 from orch_monitor.reports.xlsx_export import export_report_xlsx
+from orch_monitor.ui.theme import colors
 
 BuildFn = Callable[[Period, list[str], Progress, Cancelled], Report]
 
@@ -56,8 +57,11 @@ SECTION_TABS = {
 }
 RANGE_ERROR = "Data „do” jest wcześniejsza niż „od”."
 CANCELLED_TEXT = "Anulowano"
-OK_STYLE = "color: #1b5e20; font-weight: bold;"
-BAD_STYLE = "color: #b71c1c; font-weight: bold;"
+
+
+def verdict_style(ok: bool) -> str:
+    c = colors()
+    return f"color: {c.ok if ok else c.error}; font-weight: bold;"
 
 
 class _Signals(QObject):
@@ -319,7 +323,7 @@ class ReportDialog(QDialog):
         self.status_label.setText("Raport gotowy.")
         ok = report.summary.verdict_ok
         self.verdict_label.setText(verdict_text(ok))
-        self.verdict_label.setStyleSheet(OK_STYLE if ok else BAD_STYLE)
+        self.verdict_label.setStyleSheet(verdict_style(ok))
         for fname, (header, rows) in report_tables(report).items():
             table = self.tables[SECTION_TABS[fname]]
             table.clear()

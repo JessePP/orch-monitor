@@ -25,11 +25,11 @@ from orch_monitor.clock import Clock, to_local, utc_now
 from orch_monitor.config.dismissed import DismissedStore
 from orch_monitor.services.queue_details import DetailsResult, Kind, QueueItemDetail
 from orch_monitor.services.queues import QueueRow
+from orch_monitor.ui.theme import colors
 
 DetailsProvider = Callable[[QueueRow, Kind], DetailsResult]
 COLUMNS = ["Referencja", "Typ", "Treść błędu", "Godzina", "Robot"]
 LIMIT = 500
-GREY = QColor("#8a8a8a")
 
 
 class _Signals(QObject):
@@ -194,7 +194,7 @@ class QueueDetailsDialog(QDialog):
             for col, text in enumerate([it.reference, kind, it.reason, when, it.robot]):
                 cell = QTableWidgetItem(text)
                 if closed:
-                    cell.setForeground(QBrush(GREY))
+                    cell.setForeground(QBrush(QColor(colors().muted)))
                 self.table.setItem(row, col, cell)
         if result.truncated:
             text = f"Pokazano pierwsze {LIMIT} elementów – lista obcięta."

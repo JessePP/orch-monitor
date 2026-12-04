@@ -31,6 +31,7 @@ from orch_monitor.reports.csv_queues import (
 )
 from orch_monitor.services.queues import QueueRow
 from orch_monitor.ui.queue_details_dialog import DetailsProvider, QueueDetailsDialog
+from orch_monitor.ui.theme import colors
 
 COLUMNS = [
     "Kolejka",
@@ -43,14 +44,12 @@ COLUMNS = [
     "W toku / Nowe",
     "Ostatnie przetworzenie",
 ]
-RED = QColor("#c62828")
-GREY = QColor("#8a8a8a")
-GREEN = QColor("#2e7d32")
 
 
 def _counter_item(label: str, value: int) -> QTableWidgetItem:
     it = QTableWidgetItem(f"{label}: {value}")
-    it.setForeground(QBrush(RED if value > 0 else GREY))
+    c = colors()
+    it.setForeground(QBrush(QColor(c.red if value > 0 else c.muted)))
     if value > 0:
         font = it.font()
         font.setBold(True)
@@ -97,15 +96,24 @@ class QueuesTab(QWidget):
     def apply_snapshot(self, snapshot: Snapshot) -> None:
         self._rows = list(snapshot.queues)
         self._day = snapshot.day
+        self._fill()
+
+    def refresh_theme(self) -> None:
+        """Przerysowuje kolory liczników po zmianie motywu."""
+        self._fill()
+
+    def _fill(self) -> None:
+        c = colors()
+        red, grey, green = QColor(c.red), QColor(c.muted), QColor(c.green)
         t = self.table
         t.setRowCount(len(self._rows))
         for i, r in enumerate(self._rows):
             change = QTableWidgetItem(format_change(r.change_pp))
             if r.change_pp is not None and round(r.change_pp) != 0:
-                change.setForeground(QBrush(GREEN if r.change_pp > 0 else RED))
+                change.setForeground(QBrush(green if r.change_pp > 0 else red))
             pct = QTableWidgetItem(format_pct(r.success_pct))
             if r.success_pct is None:
-                pct.setForeground(QBrush(GREY))
+                pct.setForeground(QBrush(grey))
             values = [
                 QTableWidgetItem(r.name),
                 QTableWidgetItem(r.folder),

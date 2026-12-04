@@ -50,6 +50,7 @@ Testy: pytest, pytest-qt, pytest-cov, respx, freezegun. Jakość: ruff (lint + f
 - 2026-11-26 — Wyciszenie powiadomień tylko w pamięci — założenie z planu.
 - 2026-11-26 — Helpery testów UI w `tests/ui/helpers.py` zamiast `conftest.py` — conftest w `tests/ui` przesłaniał importy testów unit.
 - 2026-11-26 — Zamknięte błędy trzymane lokalnie w dismissed.json — aplikacja tylko czyta z Orchestratora.
+- 2026-12-03 — Tryb ciemny: Fusion + własna paleta zamiast natywnego stylu — natywny styl Windows 10 nie ma trybu ciemnego.
 
 ## Znane pułapki
 - PySide6 na Linuksie wymaga libEGL/libGL; testy UI z `QT_QPA_PLATFORM=offscreen`. Tray niedostępny
@@ -57,4 +58,5 @@ Testy: pytest, pytest-qt, pytest-cov, respx, freezegun. Jakość: ruff (lint + f
 - Zmiana czasu (marzec/październik): granice doby liczyć w Europe/Warsaw, potem konwertować na UTC.
 - Aplikacja windowed (PyInstaller, `console=False`) nie ma stdout: `--version` i `--self-test` sprawdzać kodem wyjścia, nie tekstem.
 - Ikona `packaging/orch_monitor.ico` ma tylko 32×32 px.
+- Kolory wyróżnień brać z `ui.theme.colors()` w chwili rysowania, nie jako stałe modułu — inaczej nie zmienią się z motywem.
 - Nazwy pól OData (`ProcessingExceptionType`, `ReportingTime`) przyjęte z dokumentacji — potwierdzić na Swaggerze tenanta.

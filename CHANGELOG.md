@@ -46,3 +46,8 @@
 
 ### Szczegóły kolejki: „Wyczyść widok”
 - Przycisk „Wyczyść widok” chowa jednym kliknięciem wszystkie widoczne błędy; potem pokazują się tylko nowe (TC-23.9).
+
+### Tryb ciemny (krok 25)
+- `ui/theme.py`: motywy jasny i ciemny (Fusion + ciemna paleta, działa też na Windows 10) oraz „Jak w systemie”, które śledzi zmianę motywu Windows w trakcie pracy.
+- Ustawienie `theme` (`system` / `light` / `dark`, domyślnie `system`) i pole „Motyw” w oknie Ustawień; zmiana działa od razu po zapisie.
+- Kolory wyróżnień (statusy robotów, joby ponad próg, liczniki AE/BE, zmiana % sukcesu, ostrzeżenia, werdykt raportu) mają warianty dla obu motywów z kontrastem co najmniej 4.5:1 (TC-25.5).

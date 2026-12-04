@@ -20,13 +20,12 @@ from PySide6.QtWidgets import (
 from orch_monitor.clock import Clock, to_local, utc_now
 from orch_monitor.refresh.snapshot import Snapshot
 from orch_monitor.services.jobs import PendingJob, RunningJob
+from orch_monitor.ui.theme import colors
 
 RUNNING_COLUMNS = ["Robot", "Proces", "Maszyna", "Start", "Czas trwania", "Źródło", "Folder"]
 PENDING_COLUMNS = ["Proces", "Dodany", "Czas oczekiwania", "Folder"]
 DURATION_COL = 4
 WAITING_COL = 2
-LONG_BG = QColor("#ffe0b2")
-LONG_FG = QColor("#7a3b00")
 
 
 def format_duration(delta: timedelta) -> str:
@@ -97,6 +96,7 @@ class JobsTab(QWidget):
     def _fill_running(self) -> None:
         t = self.running_table
         t.setRowCount(len(self._running))
+        c = colors()
         for row, j in enumerate(self._running):
             cells = [
                 j.robot,
@@ -110,9 +110,13 @@ class JobsTab(QWidget):
             for col, text in enumerate(cells):
                 it = _item(text)
                 if j.is_long:
-                    it.setBackground(QBrush(LONG_BG))
-                    it.setForeground(QBrush(LONG_FG))
+                    it.setBackground(QBrush(QColor(c.long_bg)))
+                    it.setForeground(QBrush(QColor(c.long_fg)))
                 t.setItem(row, col, it)
+
+    def refresh_theme(self) -> None:
+        """Przerysowuje wyróżnienia po zmianie motywu."""
+        self._fill_running()
 
     def _fill_pending(self) -> None:
         t = self.pending_table
